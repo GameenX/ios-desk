@@ -189,6 +189,8 @@ final class DesktopTests: XCTestCase {
             let controlLoaded = plain.title == "Example Domain"
             plain.removeFromSuperview()
             XCTAssertEqual(web.url?.host, "example.com")
+            // El simulador puede ser tan lento que la página termine de cargar durante el control.
+            if loaded() { return capture("navegador-web") }
             if !controlLoaded { throw XCTSkip("WebKit no carga páginas de internet en este simulador") }
             XCTFail("""
                 app: url=\(String(describing: web.url)) título=\(web.title ?? "nil") cargando=\(web.isLoading) \
