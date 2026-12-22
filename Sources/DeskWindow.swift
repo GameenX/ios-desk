@@ -61,11 +61,11 @@ final class DeskWindow: UIView {
     private let titleLabel = UILabel()
     private var buttons: [UIButton] = []
 
-    var isFocused = false {
+    var isActive = false {
         didSet {
-            bar.backgroundColor = isFocused ? .secondarySystemBackground : .systemGray4
-            titleLabel.textColor = isFocused ? .label : .secondaryLabel
-            layer.shadowOpacity = isFocused ? 0.45 : 0.2
+            bar.backgroundColor = isActive ? .secondarySystemBackground : .systemGray4
+            titleLabel.textColor = isActive ? .label : .secondaryLabel
+            layer.shadowOpacity = isActive ? 0.45 : 0.2
         }
     }
 
@@ -92,7 +92,7 @@ final class DeskWindow: UIView {
         ]
         buttons.forEach(bar.addSubview)
         content.onTitleChange = { [weak self] in self?.titleLabel.text = $0 }
-        isFocused = false
+        isActive = false
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) no se usa") }

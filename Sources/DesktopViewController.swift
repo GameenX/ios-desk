@@ -180,9 +180,9 @@ final class DesktopViewController: UIViewController {
     }
 
     private func focus(_ window: DeskWindow?) {
-        focused?.isFocused = false
+        focused?.isActive = false
         focused = window
-        window?.isFocused = true
+        window?.isActive = true
         if let window { windowLayer.bringSubviewToFront(window) }
     }
 
