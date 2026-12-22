@@ -44,3 +44,19 @@ targets:
             UIWindowSceneSessionRoleExternalDisplayNonInteractive:
               - UISceneConfigurationName: External
                 UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).ExternalSceneDelegate
+  IOSDeskTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: Tests
+    dependencies:
+      - target: IOSDesk
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  IOSDesk:
+    build:
+      targets:
+        IOSDesk: all
+    test:
+      targets: [IOSDeskTests]
