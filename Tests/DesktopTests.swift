@@ -118,6 +118,42 @@ final class DesktopTests: XCTestCase {
         XCTAssertTrue(windows.isEmpty)
     }
 
+    func testMouseDragsClicksAndScrolls() throws {
+        DesktopSession.shared.isConnected = true
+        defer { DesktopSession.shared.isConnected = false }
+        let mouse = MouseInput.shared
+        clickDock(1)
+        let window = try XCTUnwrap(windows.first)
+        window.layoutIfNeeded()
+
+        let start = window.frame
+        moveTo(point(200, 18, in: window))
+        mouse.pressed(true)
+        XCTAssertTrue(mouse.isInUse)
+        mouse.moved(x: 30, y: -30)
+        mouse.pressed(false)
+        XCTAssertGreaterThan(window.frame.minX, start.minX)
+        XCTAssertGreaterThan(window.frame.minY, start.minY, "bajar el mouse debe bajar la ventana")
+        let dropped = window.frame
+        mouse.moved(x: 30, y: 30)
+        XCTAssertEqual(window.frame, dropped, "al soltar el botón la ventana queda quieta")
+
+        desktop.insertText(String(repeating: "línea\n", count: 100))
+        window.content.layoutIfNeeded()
+        let text = try XCTUnwrap(all(UITextView.self, in: window).first)
+        text.contentOffset.y = 0
+        moveTo(point(200, 200, in: window))
+        mouse.scrolled(x: 2, y: 0)
+        XCTAssertEqual(text.contentOffset.y, 80, accuracy: 0.5)
+        mouse.scrolled(x: -1, y: 0)
+        XCTAssertEqual(text.contentOffset.y, 40, accuracy: 0.5)
+
+        moveTo(point(20, 18, in: window))
+        mouse.pressed(true)
+        mouse.pressed(false)
+        XCTAssertTrue(windows.isEmpty)
+    }
+
     func testNotesTypeAndSave() throws {
         clickDock(1)
         let notes = try XCTUnwrap(windows.first?.content as? NotesView)

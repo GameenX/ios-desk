@@ -2,7 +2,7 @@
 
 Un escritorio con ventanas para usar el iPhone en un monitor por USB-C. El iPhone funciona como trackpad y teclado.
 
-**Estado:** primera versión, todavía sin probar en un iPhone real.
+**Estado:** primera versión, probada en un iPhone real por USB-C directo y con un hub USB-C con HDMI.
 
 ## Qué incluye
 
@@ -35,12 +35,18 @@ Abrí la app y conectá el monitor. En el iPhone:
 
 El botón **Teclado** abre el teclado. También sirve uno Bluetooth.
 
+### Mouse
+
+Conectá el mouse por Bluetooth o al hub USB. Sirven el movimiento, el botón izquierdo (clic y arrastre) y la rueda. Arriba en el iPhone aparece **Mouse funcionando** cuando la app recibe el movimiento.
+
+Que iOS le pase el mouse a la app depende del iPhone y de la versión de iOS. Si no responde, probá activar o desactivar **Ajustes > Accesibilidad > Tocar > AssistiveTouch**. Con AssistiveTouch, el mouse también puede actuar como un dedo sobre el trackpad de la app.
+
 ## Límites
 
 - No puede mostrar otras apps instaladas: iOS no lo permite.
 - Si bloqueás el iPhone o cambiás de app, el escritorio se pausa.
 - Los clics en páginas web son simulados: pueden fallar en contenido incrustado de otro sitio, captchas, algunos inicios de sesión y videos protegidos.
-- Todavía no admite mouse Bluetooth, clic derecho ni copiar y pegar.
+- Todavía no admite clic derecho ni copiar y pegar.
 
 ## Compilar
 

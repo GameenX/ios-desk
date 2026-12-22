@@ -51,6 +51,7 @@ final class TrackpadViewController: UIViewController, UIDocumentPickerDelegate {
     private let hint = UILabel()
     private let capture = KeyCaptureView()
     private var lastDrag = CGPoint.zero
+    private var isDragging = false
     private var desktop: DesktopViewController { DesktopSession.shared.desktop }
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
@@ -133,6 +134,9 @@ final class TrackpadViewController: UIViewController, UIDocumentPickerDelegate {
 
         NotificationCenter.default.addObserver(self, selector: #selector(refresh),
                                                name: DesktopSession.changed, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(refresh),
+                                               name: MouseInput.changed, object: nil)
+        MouseInput.shared.start()
         refresh()
     }
 
@@ -146,7 +150,12 @@ final class TrackpadViewController: UIViewController, UIDocumentPickerDelegate {
 
     @objc private func refresh() {
         let connected = DesktopSession.shared.isConnected
-        status.text = connected ? "Monitor conectado" : "Conectá el iPhone a un monitor por USB-C"
+        let monitor = connected ? "Monitor conectado" : "Conectá el iPhone a un monitor por USB-C"
+        switch MouseInput.shared.state {
+        case .none: status.text = monitor
+        case .detected: status.text = monitor + "\nMouse detectado: movelo para probarlo"
+        case .active: status.text = monitor + "\nMouse funcionando"
+        }
         pad.alpha = connected ? 1 : 0.4
         pad.isUserInteractionEnabled = connected
     }
@@ -154,6 +163,7 @@ final class TrackpadViewController: UIViewController, UIDocumentPickerDelegate {
     @objc private func movePointer(_ gesture: UIPanGestureRecognizer) {
         let delta = gesture.translation(in: pad)
         gesture.setTranslation(.zero, in: pad)
+        guard !MouseInput.shared.isInUse else { return }
         let velocity = gesture.velocity(in: pad)
         let speed = 1.2 + min(2.3, hypot(velocity.x, velocity.y) / 600)
         desktop.moveCursor(by: CGPoint(x: delta.x * speed, y: delta.y * speed))
@@ -162,10 +172,12 @@ final class TrackpadViewController: UIViewController, UIDocumentPickerDelegate {
     @objc private func scrollContent(_ gesture: UIPanGestureRecognizer) {
         let delta = gesture.translation(in: pad)
         gesture.setTranslation(.zero, in: pad)
+        guard !MouseInput.shared.isInUse else { return }
         desktop.scroll(by: CGPoint(x: -delta.x * 2, y: -delta.y * 2))
     }
 
     @objc private func tapped() {
+        guard !MouseInput.shared.isInUse else { return }
         desktop.click()
     }
 
@@ -173,13 +185,18 @@ final class TrackpadViewController: UIViewController, UIDocumentPickerDelegate {
         let point = gesture.location(in: pad)
         switch gesture.state {
         case .began:
+            guard !MouseInput.shared.isInUse else { return }
+            isDragging = true
             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             lastDrag = point
             desktop.pointerDown()
         case .changed:
+            guard isDragging else { return }
             desktop.moveCursor(by: CGPoint(x: (point.x - lastDrag.x) * 1.6, y: (point.y - lastDrag.y) * 1.6))
             lastDrag = point
         case .ended, .cancelled, .failed:
+            guard isDragging else { return }
+            isDragging = false
             desktop.pointerUp()
         default: break
         }
