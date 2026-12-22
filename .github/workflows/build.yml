@@ -72,6 +72,15 @@ jobs:
       - name: Extraer capturas
         if: always()
         run: xcrun xcresulttool export attachments --path build/pruebas.xcresult --output-path build/capturas
+      - name: Capturas al log (temporal)
+        if: always()
+        run: |
+          curl -sSo /dev/null -w 'example.com %{http_code} %{time_total}\n' https://example.com || true
+          cat build/capturas/manifest.json
+          for f in build/capturas/*.png; do
+            sips -Z 900 -s format jpeg -s formatOptions 50 "$f" --out /tmp/c.jpg >/dev/null
+            echo "IMG $(basename "$f") $(base64 -i /tmp/c.jpg | tr -d '\n')"
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -68,7 +68,7 @@ final class DesktopTests: XCTestCase {
         add(attachment)
     }
 
-    private func wait(_ what: String, seconds: Double = 20, until done: () async -> Bool) async {
+    private func wait(_ what: String, seconds: Double = 60, until done: () async -> Bool) async {
         let limit = Date.now.addingTimeInterval(seconds)
         while Date.now < limit {
             if await done() { return }
@@ -176,7 +176,23 @@ final class DesktopTests: XCTestCase {
         click(point(300, DeskWindow.barHeight + 22, in: window))
         desktop.insertText("example.com")
         desktop.press(.enter)
-        await wait("example.com", seconds: 40) { web.url?.host == "example.com" && web.title == "Example Domain" }
+        let loaded = { web.url?.host == "example.com" && web.title == "Example Domain" }
+        let limit = Date.now.addingTimeInterval(90)
+        while !loaded(), Date.now < limit { try await Task.sleep(for: .milliseconds(200)) }
+        if !loaded() {
+            // Control: la misma página en un WKWebView sin nada de la app separa un error propio de uno de red.
+            let plain = WKWebView(frame: CGRect(x: 0, y: 0, width: 300, height: 300))
+            desktop.view.addSubview(plain)
+            plain.load(URLRequest(url: URL(string: "https://example.com")!))
+            try await Task.sleep(for: .seconds(30))
+            let labels = all(UILabel.self, in: window).compactMap(\.text)
+            XCTFail("""
+                app: url=\(String(describing: web.url)) título=\(web.title ?? "nil") cargando=\(web.isLoading) \
+                avance=\(web.estimatedProgress) textos=\(labels) | \
+                control: url=\(String(describing: plain.url)) título=\(plain.title ?? "nil") avance=\(plain.estimatedProgress)
+                """)
+            plain.removeFromSuperview()
+        }
         capture("navegador-web")
     }
 }
