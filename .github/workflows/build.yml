@@ -2,14 +2,14 @@ name: Compilar y publicar
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'claude/**']
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: release
+  group: release-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -41,6 +41,7 @@ jobs:
           cp -R build/dd/Build/Products/Release-iphoneos/IOSDesk.app build/Payload/
           cd build && zip -qry ios-desk.ipa Payload
       - name: Publicar en Releases
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
