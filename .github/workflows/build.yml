@@ -40,6 +40,10 @@ jobs:
           mkdir -p build/Payload
           cp -R build/dd/Build/Products/Release-iphoneos/IOSDesk.app build/Payload/
           cd build && zip -qry ios-desk.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-desk-ipa
+          path: build/ios-desk.ipa
       - name: Publicar en Releases
         if: github.ref == 'refs/heads/main'
         env:
