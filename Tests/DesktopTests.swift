@@ -84,6 +84,8 @@ final class DesktopTests: XCTestCase {
         XCTAssertEqual(windows.count, 1)
         let window = try XCTUnwrap(windows.first)
         XCTAssertTrue(window.content is FilesView)
+        // Las ventanas se abren en cascada: posición fija para no depender del orden de las pruebas.
+        window.frame.origin = CGPoint(x: 100, y: 40)
 
         let start = window.frame
         moveTo(point(200, 18, in: window))
